@@ -71,4 +71,12 @@ class AccountSessionTest extends PlatformReviewTestSupport {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].openingCents").value(50000));
     }
+
+    @Test
+    void incompleteSignupReturnsAValidationResponse() throws Exception {
+        mvc.perform(withBody(post(USERS), Map.of("username", MERCHANT_EMAIL, "password", "")))
+                .andExpect(status().isBadRequest());
+        mvc.perform(withBody(post(USERS), credentials()))
+                .andExpect(status().isCreated());
+    }
 }
