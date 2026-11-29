@@ -46,4 +46,14 @@ class ParcelSeasonTest extends PlatformReviewTestSupport {
                 .andExpect(jsonPath("$[0].durationMonths").value(4))
                 .andExpect(jsonPath("$[0].startMonth").value("2026-12"));
     }
+
+    @Test
+    void coverImagePopulatesTheDefaultGallery() throws Exception {
+        var input = parcel();
+        input.put("imageUrl", "/demo/cover.png");
+        send(post(PARCELS), FARMER, input)
+                .andExpect(status().isCreated());
+        send(get(PARCELS), FARMER)
+                .andExpect(jsonPath("$[0].images[0]").value("/demo/cover.png"));
+    }
 }
