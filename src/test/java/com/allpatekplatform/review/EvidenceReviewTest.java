@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -86,5 +87,18 @@ class EvidenceReviewTest extends PlatformReviewTestSupport {
                 .andExpect(status().isNotFound())
                     .andExpect(jsonPath("$.code").value("EVIDENCE_NOT_FOUND"));
         }
+    }
+
+    @Test
+    void updatedNotesKeepThePhotoAndMilestone() throws Exception {
+        submitEvidence();
+        var updated = evidence();
+        updated.put("notes", "Segundo riego");
+        send(put(EVIDENCE + "/photo-demo"), FARMER, updated)
+                .andExpect(status().isOk());
+        send(get(EVIDENCE), MERCHANT)
+                .andExpect(jsonPath("$[0].notes").value("Segundo riego"))
+                .andExpect(jsonPath("$[0].fileName").value("riego.png"))
+                .andExpect(jsonPath("$[0].milestone").value(2));
     }
 }
