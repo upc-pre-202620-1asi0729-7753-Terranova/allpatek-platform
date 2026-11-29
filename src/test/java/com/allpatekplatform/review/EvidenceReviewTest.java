@@ -26,4 +26,15 @@ class EvidenceReviewTest extends PlatformReviewTestSupport {
                 .andExpect(jsonPath("$[0].image").value("demo-image"))
                 .andExpect(jsonPath("$[0].agreementId").value("season-demo"));
     }
+
+    @Test
+    void legacyEvidenceRemainsReadable() throws Exception {
+        var input = evidence();
+        input.remove("agreementId");
+        send(post(EVIDENCE), FARMER, input)
+                .andExpect(status().isCreated());
+        send(get(EVIDENCE), MERCHANT)
+                .andExpect(jsonPath("$[0].parcelId").value("plot-demo"))
+                .andExpect(jsonPath("$[0].agreementId").value(""));
+    }
 }
