@@ -67,4 +67,11 @@ class ProfileWalletTest extends PlatformReviewTestSupport {
                 .andExpect(jsonPath("$.length()").value(1))
                 .andExpect(jsonPath("$[0].openingCents").value(50000));
     }
+
+    @Test
+    void creditDoesNotCreateAnUnrelatedWallet() throws Exception {
+        assertTrue(walletCommands.handle(new CreditWalletCommand(900L, 25000)).toOptional().isEmpty());
+        send(get(WALLETS), MERCHANT)
+                .andExpect(jsonPath("$.length()").value(0));
+    }
 }
