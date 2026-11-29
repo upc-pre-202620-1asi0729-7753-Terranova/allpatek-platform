@@ -5,6 +5,7 @@ import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -86,5 +87,16 @@ class SeasonAgreementTest extends PlatformReviewTestSupport {
                 .andExpect(status().isOk());
         send(get(AGREEMENTS + "/season-demo"), MERCHANT)
                 .andExpect(jsonPath("$.createdAt").value("2026-11-27"));
+    }
+
+    @Test
+    void deletingAnAgreementClearsTheListAndDetail() throws Exception {
+        createAgreement();
+        send(delete(AGREEMENTS + "/season-demo"), MERCHANT)
+                .andExpect(status().isNoContent());
+        send(get(AGREEMENTS + "/season-demo"), MERCHANT)
+                .andExpect(status().isNotFound());
+        send(get(AGREEMENTS), MERCHANT)
+                .andExpect(jsonPath("$.length()").value(0));
     }
 }
