@@ -1,6 +1,7 @@
 package com.allpatekplatform.review;
 
 import jakarta.persistence.EntityManager;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -94,5 +95,16 @@ class WalletApiTest extends PlatformReviewTestSupport {
                 .andExpect(status().isCreated());
         send(get(WALLETS), MERCHANT)
                 .andExpect(jsonPath("$[0].openingCents").value(1));
+    }
+
+    @Test
+    void nonpositiveBalanceIsNotRegistered() throws Exception {
+        for (int cents : List.of(0, -1)) {
+            var input = card();
+            input.put("openingCents", cents);
+            send(post(WALLETS), MERCHANT, input)
+                .andExpect(status().isBadRequest());
+        }
+        assertEquals(0, jdbc.queryForObject("select count(*) from wallets", Integer.class));
     }
 }
