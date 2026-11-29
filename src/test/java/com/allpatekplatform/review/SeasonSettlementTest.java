@@ -51,4 +51,19 @@ class SeasonSettlementTest extends PlatformReviewTestSupport {
         send(get(WALLETS), MERCHANT)
                 .andExpect(jsonPath("$[0].openingCents").value(75000));
     }
+
+    @Test
+    void oneEvidenceReleaseGeneratesOneCredit() throws Exception {
+        walletCommands.handle(new CreateWalletByProfileIdCommand(71L, "Demo")).toOptional().orElseThrow();
+        createAgreement();
+        submitEvidence();
+        send(post(EVIDENCE + "/photo-demo/verify"), MERCHANT)
+                .andExpect(status().isOk());
+        send(post(EVIDENCE + "/photo-demo/release"), MERCHANT)
+                .andExpect(status().isOk());
+        send(post(EVIDENCE + "/photo-demo/release"), MERCHANT)
+                .andExpect(status().is(422));
+        send(get(WALLETS), MERCHANT)
+                .andExpect(jsonPath("$[0].openingCents").value(75000));
+    }
 }
