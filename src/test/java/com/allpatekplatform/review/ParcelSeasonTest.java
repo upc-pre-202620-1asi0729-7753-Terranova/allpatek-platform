@@ -2,6 +2,7 @@ package com.allpatekplatform.review;
 
 import org.junit.jupiter.api.Test;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -18,5 +19,18 @@ class ParcelSeasonTest extends PlatformReviewTestSupport {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.ownerId").value(id))
                 .andExpect(jsonPath("$.status").value("available"));
+    }
+
+    @Test
+    void duplicateListingPreservesTheOriginal() throws Exception {
+        send(post(PARCELS), FARMER, parcel())
+                .andExpect(status().isCreated());
+        var duplicate = parcel();
+        duplicate.put("name", "Nueva Parcela");
+        send(post(PARCELS), FARMER, duplicate)
+                .andExpect(status().isConflict());
+        send(get(PARCELS), FARMER)
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].name").value("Parcela Demo"));
     }
 }
