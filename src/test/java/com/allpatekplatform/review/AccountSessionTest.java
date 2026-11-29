@@ -44,4 +44,15 @@ class AccountSessionTest extends PlatformReviewTestSupport {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.token").doesNotExist());
     }
+
+    @Test
+    void newSessionIncludesTheEnrolledProfileIdentifier() throws Exception {
+        mvc.perform(withBody(post(USERS), merchantRegistration()))
+                .andExpect(status().isCreated());
+        int id = idOf(send(post(PROFILES), MERCHANT, profile(true))
+                .andExpect(status().isCreated()));
+        mvc.perform(withBody(post(TOKENS), credentials()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.profileId").value(id));
+    }
 }
