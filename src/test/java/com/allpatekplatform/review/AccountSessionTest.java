@@ -25,4 +25,13 @@ class AccountSessionTest extends PlatformReviewTestSupport {
                 .andExpect(jsonPath("$.token").isNotEmpty())
                 .andExpect(jsonPath("$.roles[0]").value("ROLE_MERCHANT"));
     }
+
+    @Test
+    void anEmailCanRegisterOnlyOnce() throws Exception {
+        mvc.perform(withBody(post(USERS), merchantRegistration()))
+                .andExpect(status().isCreated());
+        mvc.perform(withBody(post(USERS), merchantRegistration()))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("USER_CONFLICT"));
+    }
 }
