@@ -78,4 +78,13 @@ class EvidenceReviewTest extends PlatformReviewTestSupport {
         send(post(EVIDENCE + "/photo-demo/verify"), MERCHANT)
                 .andExpect(status().is(422));
     }
+
+    @Test
+    void unknownEvidenceCannotBeVerifiedOrReleased() throws Exception {
+        for (String action : List.of("verify", "release")) {
+            send(post(EVIDENCE + "/absent/" + action), MERCHANT)
+                .andExpect(status().isNotFound())
+                    .andExpect(jsonPath("$.code").value("EVIDENCE_NOT_FOUND"));
+        }
+    }
 }
