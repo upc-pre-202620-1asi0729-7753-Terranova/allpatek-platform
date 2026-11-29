@@ -3,10 +3,12 @@ package com.allpatekplatform.review;
 import com.allpatekplatform.escrow.application.commandservices.WalletCommandService;
 import com.allpatekplatform.escrow.domain.model.commands.CreateWalletByProfileIdCommand;
 import com.allpatekplatform.escrow.domain.model.commands.CreditWalletCommand;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -41,5 +43,14 @@ class ProfileWalletTest extends PlatformReviewTestSupport {
         var retried = walletCommands.handle(new CreateWalletByProfileIdCommand(81L, "Demo")).toOptional().orElseThrow();
         assertEquals(first.getId(), retried.getId());
         assertEquals(50125, retried.getOpeningBalance().value());
+    }
+
+    @Test
+    void walletRequiresAPositiveProfileIdentifier() throws Exception {
+        for (long id : List.of(0L, -1L)) {
+            assertTrue(walletCommands.handle(new CreateWalletByProfileIdCommand(id, "Demo")).toOptional().isEmpty());
+        }
+        send(get(WALLETS), MERCHANT)
+                .andExpect(jsonPath("$.length()").value(0));
     }
 }
