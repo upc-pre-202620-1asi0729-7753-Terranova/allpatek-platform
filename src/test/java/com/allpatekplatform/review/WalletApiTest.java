@@ -128,4 +128,11 @@ class WalletApiTest extends PlatformReviewTestSupport {
         send(get(WALLETS), MERCHANT)
                 .andExpect(jsonPath("$.length()").value(0));
     }
+
+    @Test
+    void deletingAnUnknownWalletReturnsItsErrorCode() throws Exception {
+        send(delete(WALLETS + "/missing"), MERCHANT)
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("WALLET_NOT_FOUND"));
+    }
 }
