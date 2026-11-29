@@ -83,4 +83,16 @@ class SeasonSettlementTest extends PlatformReviewTestSupport {
         assertEquals(50000, walletRepository.findByProfileId(80L).orElseThrow().getOpeningBalance().value());
         assertEquals(75000, walletRepository.findByProfileId(71L).orElseThrow().getOpeningBalance().value());
     }
+
+    @Test
+    void releaseWithoutAgreementLeavesExistingWalletsAlone() throws Exception {
+        walletCommands.handle(new CreateWalletByProfileIdCommand(71L, "Demo")).toOptional().orElseThrow();
+        submitEvidence();
+        send(post(EVIDENCE + "/photo-demo/verify"), MERCHANT)
+                .andExpect(status().isOk());
+        send(post(EVIDENCE + "/photo-demo/release"), MERCHANT)
+                .andExpect(status().isOk());
+        send(get(WALLETS), MERCHANT)
+                .andExpect(jsonPath("$[0].openingCents").value(50000));
+    }
 }
