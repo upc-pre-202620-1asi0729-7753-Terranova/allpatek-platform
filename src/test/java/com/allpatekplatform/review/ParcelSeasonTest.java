@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -55,5 +56,18 @@ class ParcelSeasonTest extends PlatformReviewTestSupport {
                 .andExpect(status().isCreated());
         send(get(PARCELS), FARMER)
                 .andExpect(jsonPath("$[0].images[0]").value("/demo/cover.png"));
+    }
+
+    @Test
+    void maintenanceStatusReplacesThePublishedStatus() throws Exception {
+        send(post(PARCELS), FARMER, parcel())
+                .andExpect(status().isCreated());
+        var input = parcel();
+        input.put("status", "maintenance");
+        send(put(PARCELS + "/plot-demo"), FARMER, input)
+                .andExpect(status().isOk());
+        send(get(PARCELS), FARMER)
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].status").value("maintenance"));
     }
 }
