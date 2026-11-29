@@ -27,6 +27,7 @@ abstract class PlatformReviewTestSupport {
     static final String WALLETS = "/api/v1/wallets";
     static final String PROFILES = "/api/v1/profiles";
     static final String MERCHANT = "MERCHANT";
+    static final String FARMER = "FARMER";
     static final String MERCHANT_EMAIL = "merchant@example.test";
 
     @Autowired WebApplicationContext context;

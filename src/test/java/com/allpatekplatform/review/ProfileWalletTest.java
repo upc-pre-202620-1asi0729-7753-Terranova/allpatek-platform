@@ -18,4 +18,12 @@ class ProfileWalletTest extends PlatformReviewTestSupport {
                 .andExpect(jsonPath("$[0].id").value("wallet-" + id))
                 .andExpect(jsonPath("$[0].openingCents").value(50000));
     }
+
+    @Test
+    void farmerProfileDoesNotProvisionACard() throws Exception {
+        send(post(PROFILES), FARMER, profile(false))
+                .andExpect(status().isCreated());
+        send(get(WALLETS), FARMER)
+                .andExpect(jsonPath("$.length()").value(0));
+    }
 }
