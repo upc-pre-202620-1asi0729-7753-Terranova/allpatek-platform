@@ -26,6 +26,7 @@ import static org.springframework.security.test.web.servlet.setup.SecurityMockMv
 abstract class PlatformReviewTestSupport {
     static final String WALLETS = "/api/v1/wallets";
     static final String PROFILES = "/api/v1/profiles";
+    static final String AGREEMENTS = "/api/v1/agreements";
     static final String MERCHANT = "MERCHANT";
     static final String FARMER = "FARMER";
     static final String MERCHANT_EMAIL = "merchant@example.test";
@@ -66,6 +67,11 @@ abstract class PlatformReviewTestSupport {
                 "document", "00000001", "address", "Parcela Demo", "email", MERCHANT_EMAIL));
         if (corporate) data.putAll(Map.of("company", "Mercado Demo", "ruc", "20000000001", "activity", "Comercio"));
         return data;
+    }
+
+    static Map<String, Object> agreement() {
+        return new HashMap<>(Map.of("id", "season-demo", "parcelId", "plot-demo", "merchantName", "Persona Demo",
+                "merchantProfileId", 71, "createdAt", "2026-11-26"));
     }
 
 }
