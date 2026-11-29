@@ -19,6 +19,29 @@ El perfil por defecto es `dev` (`ddl-auto=update`, SQL en consola). En `prod` el
 
 Los mensajes de validación salen en inglés o español según `Accept-Language`.
 
+## Ejecutar la API y MySQL con Docker Compose
+
+Esta opción levanta dos contenedores locales con Docker Desktop en modo Linux. El contenedor `db` conserva los datos en el volumen `db-data`. El contenedor `api` usa el Dockerfile del proyecto, espera a que MySQL acepte consultas y escucha en el puerto 8080 de tu equipo. El puerto de MySQL queda dentro de la red de Compose.
+
+1. Crea un archivo local `../allpatek-local.env`, fuera del repositorio, con estos nombres. Sustituye los valores por dos secretos diferentes. Conserva la misma contraseña mientras reutilices el volumen.
+
+   ```dotenv
+   ALLPATEK_DB_PASSWORD=<contraseña local de MySQL>
+   ALLPATEK_JWT_SECRET=<clave aleatoria de al menos 32 bytes>
+   ```
+
+2. Desde la raíz del repositorio, valida la configuración y arranca ambos servicios.
+
+   ```shell
+   docker compose --env-file ../allpatek-local.env config --quiet
+   docker compose --env-file ../allpatek-local.env up --build -d
+   docker compose --env-file ../allpatek-local.env ps
+   ```
+
+3. Abre [Swagger local](http://localhost:8080/swagger-ui/index.html). Al consultar [OpenAPI](http://localhost:8080/v3/api-docs) aparece el contrato de la API, incluida la ruta `/api/v1/wallets`. Si el puerto está ocupado, define `ALLPATEK_HTTP_PORT` en el mismo archivo y usa ese puerto en el navegador.
+
+4. Para detener esta demo y conservar sus datos, ejecuta `docker compose --env-file ../allpatek-local.env down`. El siguiente arranque vuelve a usar el mismo volumen.
+
 ---
 
 ## Cómo probar todos los endpoints en Swagger
