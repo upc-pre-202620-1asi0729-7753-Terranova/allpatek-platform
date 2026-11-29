@@ -3,6 +3,7 @@ package com.allpatekplatform.review;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -100,5 +101,14 @@ class EvidenceReviewTest extends PlatformReviewTestSupport {
                 .andExpect(jsonPath("$[0].notes").value("Segundo riego"))
                 .andExpect(jsonPath("$[0].fileName").value("riego.png"))
                 .andExpect(jsonPath("$[0].milestone").value(2));
+    }
+
+    @Test
+    void withdrawnEvidenceCannotBeReviewed() throws Exception {
+        submitEvidence();
+        send(delete(EVIDENCE + "/photo-demo"), FARMER)
+                .andExpect(status().isNoContent());
+        send(post(EVIDENCE + "/photo-demo/verify"), MERCHANT)
+                .andExpect(status().isNotFound());
     }
 }
