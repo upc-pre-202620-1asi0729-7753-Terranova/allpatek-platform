@@ -31,6 +31,7 @@ abstract class PlatformReviewTestSupport {
     static final String AGREEMENTS = "/api/v1/agreements";
     static final String EVIDENCE = "/api/v1/evidence";
     static final String PARCELS = "/api/v1/parcels";
+    static final String USERS = "/api/v1/users";
     static final String MERCHANT = "MERCHANT";
     static final String FARMER = "FARMER";
     static final String MERCHANT_EMAIL = "merchant@example.test";
@@ -86,6 +87,10 @@ abstract class PlatformReviewTestSupport {
     static Map<String, Object> parcel() {
         return new HashMap<>(Map.of("id", "plot-demo", "ownerId", 18, "name", "Parcela Demo", "location", "-12,-77",
                 "area", "1000", "soilType", "Franco", "campaignCost", "500", "durationMonths", 4, "startMonth", "2026-12"));
+    }
+
+    static Map<String, Object> credentials() {
+        return Map.of("username", MERCHANT_EMAIL, "password", "demo-password");
     }
 
     void submitEvidence() throws Exception {
