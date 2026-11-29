@@ -74,4 +74,14 @@ class ProfileWalletTest extends PlatformReviewTestSupport {
         send(get(WALLETS), MERCHANT)
                 .andExpect(jsonPath("$.length()").value(0));
     }
+
+    @Test
+    void invalidCreditsLeaveTheBalanceIntact() throws Exception {
+        walletCommands.handle(new CreateWalletByProfileIdCommand(81L, "Demo")).toOptional().orElseThrow();
+        for (int cents : List.of(0, -75)) {
+            assertTrue(walletCommands.handle(new CreditWalletCommand(81L, cents)).toOptional().isEmpty());
+        }
+        send(get(WALLETS), MERCHANT)
+                .andExpect(jsonPath("$[0].openingCents").value(50000));
+    }
 }
