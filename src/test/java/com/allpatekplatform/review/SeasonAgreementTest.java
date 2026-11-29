@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -73,5 +74,17 @@ class SeasonAgreementTest extends PlatformReviewTestSupport {
                 .andExpect(status().isBadRequest());
         send(get(AGREEMENTS), MERCHANT)
                 .andExpect(jsonPath("$.length()").value(0));
+    }
+
+    @Test
+    void updatedSeasonDateCanBeRetrieved() throws Exception {
+        createAgreement();
+        var data = agreement();
+        data.put("createdAt", "2026-11-27");
+        data.put("merchantSigned", true);
+        send(put(AGREEMENTS + "/season-demo"), MERCHANT, data)
+                .andExpect(status().isOk());
+        send(get(AGREEMENTS + "/season-demo"), MERCHANT)
+                .andExpect(jsonPath("$.createdAt").value("2026-11-27"));
     }
 }
