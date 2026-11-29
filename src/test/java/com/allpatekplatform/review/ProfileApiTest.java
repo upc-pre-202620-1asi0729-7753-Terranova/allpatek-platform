@@ -49,4 +49,15 @@ class ProfileApiTest extends PlatformReviewTestSupport {
         send(get(WALLETS), MERCHANT)
                 .andExpect(jsonPath("$.length()").value(0));
     }
+
+    @Test
+    void invalidContactOrDocumentFailsEnrollment() throws Exception {
+        for (String field : List.of("phone", "document")) {
+            var input = profile(false);
+            input.put(field, "123X");
+            send(post(PROFILES), FARMER, input)
+                .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
+        }
+    }
 }
