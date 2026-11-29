@@ -85,4 +85,14 @@ class WalletApiTest extends PlatformReviewTestSupport {
                 .andExpect(jsonPath("$.length()").value(1))
                 .andExpect(jsonPath("$[0].holder").value("Nuevo Titular"));
     }
+
+    @Test
+    void oneCentSurvivesStorageAndListing() throws Exception {
+        var input = card();
+        input.put("openingCents", 1);
+        send(post(WALLETS), MERCHANT, input)
+                .andExpect(status().isCreated());
+        send(get(WALLETS), MERCHANT)
+                .andExpect(jsonPath("$[0].openingCents").value(1));
+    }
 }
