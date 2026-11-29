@@ -82,6 +82,10 @@ abstract class PlatformReviewTestSupport {
                 "milestone", 2, "notes", "Riego completo", "fileName", "riego.png", "image", "demo-image"));
     }
 
+    void submitEvidence() throws Exception {
+        send(post(EVIDENCE), FARMER, evidence()).andExpect(status().isCreated());
+    }
+
     void createAgreement() throws Exception {
         send(post(AGREEMENTS), MERCHANT, agreement()).andExpect(status().isCreated());
     }
