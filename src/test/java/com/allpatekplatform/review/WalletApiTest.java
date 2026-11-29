@@ -8,6 +8,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -116,5 +117,15 @@ class WalletApiTest extends PlatformReviewTestSupport {
             send(post(WALLETS), MERCHANT, input)
                 .andExpect(status().isBadRequest());
         }
+    }
+
+    @Test
+    void deletedWalletDisappearsFromTheVault() throws Exception {
+        send(post(WALLETS), MERCHANT, card())
+                .andExpect(status().isCreated());
+        send(delete(WALLETS + "/demo-card"), MERCHANT)
+                .andExpect(status().isNoContent());
+        send(get(WALLETS), MERCHANT)
+                .andExpect(jsonPath("$.length()").value(0));
     }
 }
