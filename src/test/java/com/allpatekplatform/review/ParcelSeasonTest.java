@@ -1,5 +1,6 @@
 package com.allpatekplatform.review;
 
+import java.util.List;
 import org.junit.jupiter.api.Test;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -32,5 +33,17 @@ class ParcelSeasonTest extends PlatformReviewTestSupport {
         send(get(PARCELS), FARMER)
                 .andExpect(jsonPath("$.length()").value(1))
                 .andExpect(jsonPath("$[0].name").value("Parcela Demo"));
+    }
+
+    @Test
+    void campaignDetailsSurviveParcelRetrieval() throws Exception {
+        var input = parcel();
+        input.put("crops", List.of("Palta", "Mango"));
+        send(post(PARCELS), FARMER, input)
+                .andExpect(status().isCreated());
+        send(get(PARCELS), FARMER)
+                .andExpect(jsonPath("$[0].crops[1]").value("Mango"))
+                .andExpect(jsonPath("$[0].durationMonths").value(4))
+                .andExpect(jsonPath("$[0].startMonth").value("2026-12"));
     }
 }
