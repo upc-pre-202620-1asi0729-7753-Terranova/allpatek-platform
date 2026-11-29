@@ -11,6 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -52,5 +53,18 @@ class ProfileWalletTest extends PlatformReviewTestSupport {
         }
         send(get(WALLETS), MERCHANT)
                 .andExpect(jsonPath("$.length()").value(0));
+    }
+
+    @Test
+    void editingCompanyInformationDoesNotFundTheWalletAgain() throws Exception {
+        int id = idOf(send(post(PROFILES), MERCHANT, profile(true))
+                .andExpect(status().isCreated()));
+        var updated = profile(true);
+        updated.put("company", "Otro Mercado");
+        send(put(PROFILES + "/" + id), MERCHANT, updated)
+                .andExpect(status().isOk());
+        send(get(WALLETS), MERCHANT)
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].openingCents").value(50000));
     }
 }
