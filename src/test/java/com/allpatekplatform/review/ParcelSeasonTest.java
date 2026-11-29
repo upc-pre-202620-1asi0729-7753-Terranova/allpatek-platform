@@ -3,6 +3,7 @@ package com.allpatekplatform.review;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -84,6 +85,16 @@ class ParcelSeasonTest extends PlatformReviewTestSupport {
         input.remove("location");
         send(post(PARCELS), FARMER, input)
                 .andExpect(status().isBadRequest());
+        send(get(PARCELS), FARMER)
+                .andExpect(jsonPath("$.length()").value(0));
+    }
+
+    @Test
+    void withdrawnListingIsRemovedFromTheCatalog() throws Exception {
+        send(post(PARCELS), FARMER, parcel())
+                .andExpect(status().isCreated());
+        send(delete(PARCELS + "/plot-demo"), FARMER)
+                .andExpect(status().isNoContent());
         send(get(PARCELS), FARMER)
                 .andExpect(jsonPath("$.length()").value(0));
     }
