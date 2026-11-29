@@ -49,4 +49,14 @@ class WalletApiTest extends PlatformReviewTestSupport {
                 .andExpect(jsonPath("$.last4").value("0082"))
                 .andExpect(jsonPath("$.brand").value("Demo"));
     }
+
+    @Test
+    void formattedMastercardKeepsItsLastFourDigits() throws Exception {
+        var input = card();
+        input.put("number", "5555-5555-5555-4444");
+        send(post(WALLETS), MERCHANT, input)
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.brand").value("Mastercard"))
+                .andExpect(jsonPath("$.last4").value("4444"));
+    }
 }
