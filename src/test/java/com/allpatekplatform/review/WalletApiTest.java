@@ -107,4 +107,14 @@ class WalletApiTest extends PlatformReviewTestSupport {
         }
         assertEquals(0, jdbc.queryForObject("select count(*) from wallets", Integer.class));
     }
+
+    @Test
+    void incompleteCardDetailsAreRejected() throws Exception {
+        for (String field : List.of("holder", "expiry", "number")) {
+            var input = card();
+            input.remove(field);
+            send(post(WALLETS), MERCHANT, input)
+                .andExpect(status().isBadRequest());
+        }
+    }
 }
