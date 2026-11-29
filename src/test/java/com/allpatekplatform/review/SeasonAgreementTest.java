@@ -57,4 +57,11 @@ class SeasonAgreementTest extends PlatformReviewTestSupport {
                 .andExpect(jsonPath("$.createdAt").value("2026-11-26"))
                 .andExpect(jsonPath("$.parcelId").value("plot-demo"));
     }
+
+    @Test
+    void signingAnUnknownAgreementIsReported() throws Exception {
+        send(post(AGREEMENTS + "/unknown/farmer-signature"), FARMER)
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("AGREEMENT_NOT_FOUND"));
+    }
 }
