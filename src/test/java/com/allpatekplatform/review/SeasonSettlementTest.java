@@ -2,9 +2,11 @@ package com.allpatekplatform.review;
 
 import com.allpatekplatform.escrow.application.commandservices.WalletCommandService;
 import com.allpatekplatform.escrow.domain.model.commands.CreateWalletByProfileIdCommand;
+import com.allpatekplatform.escrow.domain.repositories.WalletRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -13,6 +15,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class SeasonSettlementTest extends PlatformReviewTestSupport {
 
     @Autowired WalletCommandService walletCommands;
+    @Autowired WalletRepository walletRepository;
 
     @Test
     void secondSignatureStartsProduction() throws Exception {
@@ -65,5 +68,19 @@ class SeasonSettlementTest extends PlatformReviewTestSupport {
                 .andExpect(status().is(422));
         send(get(WALLETS), MERCHANT)
                 .andExpect(jsonPath("$[0].openingCents").value(75000));
+    }
+
+    @Test
+    void releaseChangesOnlyTheLinkedWallet() throws Exception {
+        walletCommands.handle(new CreateWalletByProfileIdCommand(80L, "Otro")).toOptional().orElseThrow();
+        walletCommands.handle(new CreateWalletByProfileIdCommand(71L, "Demo")).toOptional().orElseThrow();
+        createAgreement();
+        submitEvidence();
+        send(post(EVIDENCE + "/photo-demo/verify"), MERCHANT)
+                .andExpect(status().isOk());
+        send(post(EVIDENCE + "/photo-demo/release"), MERCHANT)
+                .andExpect(status().isOk());
+        assertEquals(50000, walletRepository.findByProfileId(80L).orElseThrow().getOpeningBalance().value());
+        assertEquals(75000, walletRepository.findByProfileId(71L).orElseThrow().getOpeningBalance().value());
     }
 }
