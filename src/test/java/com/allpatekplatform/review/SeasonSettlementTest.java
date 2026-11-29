@@ -95,4 +95,18 @@ class SeasonSettlementTest extends PlatformReviewTestSupport {
         send(get(WALLETS), MERCHANT)
                 .andExpect(jsonPath("$[0].openingCents").value(50000));
     }
+
+    @Test
+    void releaseWithoutWalletPreservesTrackingDecision() throws Exception {
+        createAgreement();
+        submitEvidence();
+        send(post(EVIDENCE + "/photo-demo/verify"), MERCHANT)
+                .andExpect(status().isOk());
+        send(post(EVIDENCE + "/photo-demo/release"), MERCHANT)
+                .andExpect(status().isOk());
+        send(get(EVIDENCE), MERCHANT)
+                .andExpect(jsonPath("$[0].status").value("accepted"));
+        send(get(WALLETS), MERCHANT)
+                .andExpect(jsonPath("$.length()").value(0));
+    }
 }
