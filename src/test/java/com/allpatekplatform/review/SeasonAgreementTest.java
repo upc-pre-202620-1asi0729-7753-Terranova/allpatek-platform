@@ -45,4 +45,16 @@ class SeasonAgreementTest extends PlatformReviewTestSupport {
                 .andExpect(jsonPath("$.merchantProfileId").value(id))
                 .andExpect(jsonPath("$.merchantName").value("Persona Demo"));
     }
+
+    @Test
+    void farmerSignaturePreservesTheSeasonDetails() throws Exception {
+        createAgreement();
+        send(post(AGREEMENTS + "/season-demo/farmer-signature"), FARMER)
+                .andExpect(status().isOk());
+        send(get(AGREEMENTS + "/season-demo"), MERCHANT)
+                .andExpect(jsonPath("$.farmerSigned").value(true))
+                .andExpect(jsonPath("$.merchantSigned").value(true))
+                .andExpect(jsonPath("$.createdAt").value("2026-11-26"))
+                .andExpect(jsonPath("$.parcelId").value("plot-demo"));
+    }
 }
