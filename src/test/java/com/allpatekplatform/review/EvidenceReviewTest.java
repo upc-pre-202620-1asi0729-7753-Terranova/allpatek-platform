@@ -1,5 +1,6 @@
 package com.allpatekplatform.review;
 
+import java.util.List;
 import org.junit.jupiter.api.Test;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -36,5 +37,17 @@ class EvidenceReviewTest extends PlatformReviewTestSupport {
         send(get(EVIDENCE), MERCHANT)
                 .andExpect(jsonPath("$[0].parcelId").value("plot-demo"))
                 .andExpect(jsonPath("$[0].agreementId").value(""));
+    }
+
+    @Test
+    void outOfRangeMilestonesCannotBeSubmitted() throws Exception {
+        for (int milestone : List.of(0, 5)) {
+            var input = evidence();
+            input.put("milestone", milestone);
+            send(post(EVIDENCE), FARMER, input)
+                .andExpect(status().isBadRequest());
+        }
+        send(get(EVIDENCE), FARMER)
+                .andExpect(jsonPath("$.length()").value(0));
     }
 }
