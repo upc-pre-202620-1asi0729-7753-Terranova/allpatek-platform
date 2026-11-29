@@ -15,4 +15,14 @@ class AccountSessionTest extends PlatformReviewTestSupport {
                 .andExpect(jsonPath("$.roles[0]").value("ROLE_FARMER"))
                 .andExpect(jsonPath("$.password").doesNotExist());
     }
+
+    @Test
+    void merchantLoginReturnsTheSelectedRole() throws Exception {
+        mvc.perform(withBody(post(USERS), merchantRegistration()))
+                .andExpect(status().isCreated());
+        mvc.perform(withBody(post(TOKENS), credentials()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.token").isNotEmpty())
+                .andExpect(jsonPath("$.roles[0]").value("ROLE_MERCHANT"));
+    }
 }

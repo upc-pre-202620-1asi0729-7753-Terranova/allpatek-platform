@@ -32,6 +32,7 @@ abstract class PlatformReviewTestSupport {
     static final String EVIDENCE = "/api/v1/evidence";
     static final String PARCELS = "/api/v1/parcels";
     static final String USERS = "/api/v1/users";
+    static final String TOKENS = "/api/v1/tokens";
     static final String MERCHANT = "MERCHANT";
     static final String FARMER = "FARMER";
     static final String MERCHANT_EMAIL = "merchant@example.test";
@@ -91,6 +92,12 @@ abstract class PlatformReviewTestSupport {
 
     static Map<String, Object> credentials() {
         return Map.of("username", MERCHANT_EMAIL, "password", "demo-password");
+    }
+
+    static Map<String, Object> merchantRegistration() {
+        var data = new HashMap<>(credentials());
+        data.put("roles", java.util.List.of("ROLE_MERCHANT"));
+        return data;
     }
 
     void submitEvidence() throws Exception {
