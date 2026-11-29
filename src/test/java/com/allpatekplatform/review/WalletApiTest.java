@@ -59,4 +59,15 @@ class WalletApiTest extends PlatformReviewTestSupport {
                 .andExpect(jsonPath("$.brand").value("Mastercard"))
                 .andExpect(jsonPath("$.last4").value("4444"));
     }
+
+    @Test
+    void newCardBelongsToTheCurrentMerchant() throws Exception {
+        int owner = idOf(send(post(PROFILES), MERCHANT, profile(true))
+                .andExpect(status().isCreated()));
+        var input = card();
+        input.remove("profileId");
+        send(post(WALLETS), MERCHANT, input)
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.profileId").value(owner));
+    }
 }

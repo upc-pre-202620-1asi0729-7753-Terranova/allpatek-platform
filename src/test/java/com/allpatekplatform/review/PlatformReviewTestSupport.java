@@ -1,5 +1,6 @@
 package com.allpatekplatform.review;
 
+import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -24,6 +25,7 @@ import static org.springframework.security.test.web.servlet.setup.SecurityMockMv
 @Transactional
 abstract class PlatformReviewTestSupport {
     static final String WALLETS = "/api/v1/wallets";
+    static final String PROFILES = "/api/v1/profiles";
     static final String MERCHANT = "MERCHANT";
     static final String MERCHANT_EMAIL = "merchant@example.test";
 
@@ -49,9 +51,20 @@ abstract class PlatformReviewTestSupport {
         return request.contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(data));
     }
 
+    static int idOf(ResultActions response) throws Exception {
+        return JsonPath.<Number>read(response.andReturn().getResponse().getContentAsString(), "$.id").intValue();
+    }
+
     static Map<String, Object> card() {
         return new HashMap<>(Map.of("id", "demo-card", "profileId", 71, "holder", "Demo Merchant",
                 "number", "4242 4242 4242 4242", "cvv", "123", "expiry", "12/29", "openingCents", 10000));
+    }
+
+    static Map<String, Object> profile(boolean corporate) {
+        Map<String, Object> data = new HashMap<>(Map.of("fullName", "Persona Demo", "phone", "900000001",
+                "document", "00000001", "address", "Parcela Demo", "email", MERCHANT_EMAIL));
+        if (corporate) data.putAll(Map.of("company", "Mercado Demo", "ruc", "20000000001", "activity", "Comercio"));
+        return data;
     }
 
 }
