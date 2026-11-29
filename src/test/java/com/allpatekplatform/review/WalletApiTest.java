@@ -7,7 +7,9 @@ import org.springframework.jdbc.core.JdbcTemplate;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -69,5 +71,18 @@ class WalletApiTest extends PlatformReviewTestSupport {
         send(post(WALLETS), MERCHANT, input)
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.profileId").value(owner));
+    }
+
+    @Test
+    void replacingACardKeepsOneWalletRecord() throws Exception {
+        send(post(WALLETS), MERCHANT, card())
+                .andExpect(status().isCreated());
+        var replacement = card();
+        replacement.put("holder", "Nuevo Titular");
+        send(put(WALLETS + "/demo-card"), MERCHANT, replacement)
+                .andExpect(status().isOk());
+        send(get(WALLETS), MERCHANT)
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].holder").value("Nuevo Titular"));
     }
 }
