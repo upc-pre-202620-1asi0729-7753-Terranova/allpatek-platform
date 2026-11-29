@@ -1,6 +1,9 @@
 package com.allpatekplatform.review;
 
+import com.allpatekplatform.escrow.application.commandservices.WalletCommandService;
+import com.allpatekplatform.escrow.domain.model.commands.CreateWalletByProfileIdCommand;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -8,6 +11,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 class SeasonSettlementTest extends PlatformReviewTestSupport {
+
+    @Autowired WalletCommandService walletCommands;
 
     @Test
     void secondSignatureStartsProduction() throws Exception {
@@ -20,5 +25,16 @@ class SeasonSettlementTest extends PlatformReviewTestSupport {
                 .andExpect(status().isOk());
         send(get(PARCELS), FARMER)
                 .andExpect(jsonPath("$[0].status").value("in-production"));
+    }
+
+    @Test
+    void verificationAloneDoesNotGenerateCredit() throws Exception {
+        walletCommands.handle(new CreateWalletByProfileIdCommand(71L, "Demo")).toOptional().orElseThrow();
+        createAgreement();
+        submitEvidence();
+        send(post(EVIDENCE + "/photo-demo/verify"), MERCHANT)
+                .andExpect(status().isOk());
+        send(get(WALLETS), MERCHANT)
+                .andExpect(jsonPath("$[0].openingCents").value(50000));
     }
 }
