@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -68,5 +69,19 @@ class ProfileApiTest extends PlatformReviewTestSupport {
         send(post(PROFILES), FARMER, input)
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.fullName").value("María José Pérez-López"));
+    }
+
+    @Test
+    void updatedContactDetailsAreVisibleOnTheAccount() throws Exception {
+        int id = idOf(send(post(PROFILES), MERCHANT, profile(true))
+                .andExpect(status().isCreated()));
+        var updated = profile(true);
+        updated.put("address", "Sector Norte");
+        updated.put("phone", "900000002");
+        send(put(PROFILES + "/" + id), MERCHANT, updated)
+                .andExpect(status().isOk());
+        send(get(PROFILES + "/me"), MERCHANT)
+                .andExpect(jsonPath("$.address").value("Sector Norte"))
+                .andExpect(jsonPath("$.phone").value("900000002"));
     }
 }
