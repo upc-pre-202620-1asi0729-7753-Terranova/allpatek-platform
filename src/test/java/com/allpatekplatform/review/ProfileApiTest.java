@@ -1,5 +1,6 @@
 package com.allpatekplatform.review;
 
+import java.util.List;
 import org.junit.jupiter.api.Test;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -35,5 +36,17 @@ class ProfileApiTest extends PlatformReviewTestSupport {
                 .andExpect(jsonPath("$.code").value("PROFILE_CONFLICT"));
         send(get(WALLETS), MERCHANT)
                 .andExpect(jsonPath("$.length()").value(1));
+    }
+
+    @Test
+    void incompleteBusinessInformationCannotOpenAWallet() throws Exception {
+        for (String field : List.of("company", "ruc", "activity")) {
+            var input = profile(true);
+            input.remove(field);
+            send(post(PROFILES), MERCHANT, input)
+                .andExpect(status().isBadRequest());
+        }
+        send(get(WALLETS), MERCHANT)
+                .andExpect(jsonPath("$.length()").value(0));
     }
 }
