@@ -60,4 +60,13 @@ class ProfileApiTest extends PlatformReviewTestSupport {
                     .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
         }
     }
+
+    @Test
+    void profileSupportsSpanishNames() throws Exception {
+        var input = profile(false);
+        input.put("fullName", "María José Pérez-López");
+        send(post(PROFILES), FARMER, input)
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.fullName").value("María José Pérez-López"));
+    }
 }
