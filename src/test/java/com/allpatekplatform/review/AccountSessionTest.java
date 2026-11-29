@@ -1,8 +1,10 @@
 package com.allpatekplatform.review;
 
+import com.jayway.jsonpath.JsonPath;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -54,5 +56,19 @@ class AccountSessionTest extends PlatformReviewTestSupport {
         mvc.perform(withBody(post(TOKENS), credentials()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.profileId").value(id));
+    }
+
+    @Test
+    void issuedTokenOpensTheEnrolledMerchantVault() throws Exception {
+        mvc.perform(withBody(post(USERS), merchantRegistration()))
+                .andExpect(status().isCreated());
+        send(post(PROFILES), MERCHANT, profile(true))
+                .andExpect(status().isCreated());
+        var session = mvc.perform(withBody(post(TOKENS), credentials()))
+                .andExpect(status().isOk());
+        String token = JsonPath.read(session.andReturn().getResponse().getContentAsString(), "$.token");
+        mvc.perform(get(WALLETS).header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].openingCents").value(50000));
     }
 }
