@@ -64,4 +64,14 @@ class SeasonAgreementTest extends PlatformReviewTestSupport {
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.code").value("AGREEMENT_NOT_FOUND"));
     }
+
+    @Test
+    void missingParcelStopsAgreementCreation() throws Exception {
+        var input = agreement();
+        input.remove("parcelId");
+        send(post(AGREEMENTS), MERCHANT, input)
+                .andExpect(status().isBadRequest());
+        send(get(AGREEMENTS), MERCHANT)
+                .andExpect(jsonPath("$.length()").value(0));
+    }
 }
