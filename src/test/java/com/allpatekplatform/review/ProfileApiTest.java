@@ -25,4 +25,15 @@ class ProfileApiTest extends PlatformReviewTestSupport {
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.code").value("PROFILE_NOT_FOUND"));
     }
+
+    @Test
+    void duplicateProfileIsAConflict() throws Exception {
+        send(post(PROFILES), MERCHANT, profile(true))
+                .andExpect(status().isCreated());
+        send(post(PROFILES), MERCHANT, profile(true))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("PROFILE_CONFLICT"));
+        send(get(WALLETS), MERCHANT)
+                .andExpect(jsonPath("$.length()").value(1));
+    }
 }
