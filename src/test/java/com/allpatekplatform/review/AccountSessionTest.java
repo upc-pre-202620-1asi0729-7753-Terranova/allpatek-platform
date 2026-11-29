@@ -1,5 +1,6 @@
 package com.allpatekplatform.review;
 
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -33,5 +34,14 @@ class AccountSessionTest extends PlatformReviewTestSupport {
         mvc.perform(withBody(post(USERS), merchantRegistration()))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("USER_CONFLICT"));
+    }
+
+    @Test
+    void incorrectPasswordDoesNotIssueAToken() throws Exception {
+        mvc.perform(withBody(post(USERS), merchantRegistration()))
+                .andExpect(status().isCreated());
+        mvc.perform(withBody(post(TOKENS), Map.of("username", MERCHANT_EMAIL, "password", "different-password")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.token").doesNotExist());
     }
 }
