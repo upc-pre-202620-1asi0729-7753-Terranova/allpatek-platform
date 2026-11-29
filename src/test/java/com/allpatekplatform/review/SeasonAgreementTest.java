@@ -32,4 +32,17 @@ class SeasonAgreementTest extends PlatformReviewTestSupport {
         send(get(AGREEMENTS + "/" + id), MERCHANT)
                 .andExpect(status().isOk());
     }
+
+    @Test
+    void agreementUsesTheCurrentMerchantProfile() throws Exception {
+        int id = idOf(send(post(PROFILES), MERCHANT, profile(true))
+                .andExpect(status().isCreated()));
+        var input = agreement();
+        input.remove("merchantName");
+        input.remove("merchantProfileId");
+        send(post(AGREEMENTS), MERCHANT, input)
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.merchantProfileId").value(id))
+                .andExpect(jsonPath("$.merchantName").value("Persona Demo"));
+    }
 }
