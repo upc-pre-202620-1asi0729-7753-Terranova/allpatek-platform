@@ -50,4 +50,13 @@ class EvidenceReviewTest extends PlatformReviewTestSupport {
         send(get(EVIDENCE), FARMER)
                 .andExpect(jsonPath("$.length()").value(0));
     }
+
+    @Test
+    void reviewedEvidenceMovesToVerified() throws Exception {
+        submitEvidence();
+        send(post(EVIDENCE + "/photo-demo/verify"), MERCHANT)
+                .andExpect(status().isOk());
+        send(get(EVIDENCE), MERCHANT)
+                .andExpect(jsonPath("$[0].status").value("verified"));
+    }
 }
