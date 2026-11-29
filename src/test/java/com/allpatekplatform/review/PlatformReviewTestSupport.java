@@ -29,6 +29,7 @@ abstract class PlatformReviewTestSupport {
     static final String WALLETS = "/api/v1/wallets";
     static final String PROFILES = "/api/v1/profiles";
     static final String AGREEMENTS = "/api/v1/agreements";
+    static final String EVIDENCE = "/api/v1/evidence";
     static final String MERCHANT = "MERCHANT";
     static final String FARMER = "FARMER";
     static final String MERCHANT_EMAIL = "merchant@example.test";
@@ -74,6 +75,11 @@ abstract class PlatformReviewTestSupport {
     static Map<String, Object> agreement() {
         return new HashMap<>(Map.of("id", "season-demo", "parcelId", "plot-demo", "merchantName", "Persona Demo",
                 "merchantProfileId", 71, "createdAt", "2026-11-26"));
+    }
+
+    static Map<String, Object> evidence() {
+        return new HashMap<>(Map.of("id", "photo-demo", "parcelId", "plot-demo", "agreementId", "season-demo",
+                "milestone", 2, "notes", "Riego completo", "fileName", "riego.png", "image", "demo-image"));
     }
 
     void createAgreement() throws Exception {
