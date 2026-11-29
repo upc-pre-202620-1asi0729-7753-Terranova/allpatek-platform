@@ -69,4 +69,13 @@ class EvidenceReviewTest extends PlatformReviewTestSupport {
         send(get(EVIDENCE), MERCHANT)
                 .andExpect(jsonPath("$[0].status").value("review"));
     }
+
+    @Test
+    void verificationCannotBeRepeated() throws Exception {
+        submitEvidence();
+        send(post(EVIDENCE + "/photo-demo/verify"), MERCHANT)
+                .andExpect(status().isOk());
+        send(post(EVIDENCE + "/photo-demo/verify"), MERCHANT)
+                .andExpect(status().is(422));
+    }
 }
