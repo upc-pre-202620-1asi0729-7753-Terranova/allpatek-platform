@@ -77,4 +77,14 @@ class ParcelSeasonTest extends PlatformReviewTestSupport {
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.code").value("PARCEL_NOT_FOUND"));
     }
+
+    @Test
+    void parcelWithoutLocationIsNotPublished() throws Exception {
+        var input = parcel();
+        input.remove("location");
+        send(post(PARCELS), FARMER, input)
+                .andExpect(status().isBadRequest());
+        send(get(PARCELS), FARMER)
+                .andExpect(jsonPath("$.length()").value(0));
+    }
 }
