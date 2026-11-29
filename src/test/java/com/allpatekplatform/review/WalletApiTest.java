@@ -36,4 +36,17 @@ class WalletApiTest extends PlatformReviewTestSupport {
         assertNull(stored.get("cvv"));
         assertEquals("4242", stored.get("last4"));
     }
+
+    @Test
+    void maskedCardCanBeSavedWithoutItsFullNumber() throws Exception {
+        var input = card();
+        input.remove("number");
+        input.remove("cvv");
+        input.put("last4", "0082");
+        input.put("brand", "Demo");
+        send(post(WALLETS), MERCHANT, input)
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.last4").value("0082"))
+                .andExpect(jsonPath("$.brand").value("Demo"));
+    }
 }
