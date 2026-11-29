@@ -84,4 +84,11 @@ class ProfileApiTest extends PlatformReviewTestSupport {
                 .andExpect(jsonPath("$.address").value("Sector Norte"))
                 .andExpect(jsonPath("$.phone").value("900000002"));
     }
+
+    @Test
+    void unknownProfileCannotBeUpdated() throws Exception {
+        send(put(PROFILES + "/9999"), FARMER, profile(false))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("PROFILE_NOT_FOUND"));
+    }
 }
