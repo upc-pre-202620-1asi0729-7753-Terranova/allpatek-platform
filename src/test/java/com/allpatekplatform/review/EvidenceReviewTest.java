@@ -59,4 +59,14 @@ class EvidenceReviewTest extends PlatformReviewTestSupport {
         send(get(EVIDENCE), MERCHANT)
                 .andExpect(jsonPath("$[0].status").value("verified"));
     }
+
+    @Test
+    void releaseBeforeVerificationKeepsTheReviewOpen() throws Exception {
+        submitEvidence();
+        send(post(EVIDENCE + "/photo-demo/release"), MERCHANT)
+                .andExpect(status().is(422))
+                .andExpect(jsonPath("$.code").value("BUSINESS_RULE_VIOLATION"));
+        send(get(EVIDENCE), MERCHANT)
+                .andExpect(jsonPath("$[0].status").value("review"));
+    }
 }
