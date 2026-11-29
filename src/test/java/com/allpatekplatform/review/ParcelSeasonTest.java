@@ -70,4 +70,11 @@ class ParcelSeasonTest extends PlatformReviewTestSupport {
                 .andExpect(jsonPath("$.length()").value(1))
                 .andExpect(jsonPath("$[0].status").value("maintenance"));
     }
+
+    @Test
+    void unknownParcelUpdateReturnsTheResourceCode() throws Exception {
+        send(put(PARCELS + "/unknown"), FARMER, parcel())
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("PARCEL_NOT_FOUND"));
+    }
 }
