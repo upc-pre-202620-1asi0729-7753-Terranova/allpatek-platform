@@ -79,4 +79,10 @@ class AccountSessionTest extends PlatformReviewTestSupport {
         mvc.perform(withBody(post(USERS), credentials()))
                 .andExpect(status().isCreated());
     }
+
+    @Test
+    void anonymousVaultReadRequiresLogin() throws Exception {
+        mvc.perform(get(WALLETS))
+                .andExpect(status().isUnauthorized());
+    }
 }
