@@ -1,13 +1,20 @@
 package com.allpatekplatform.review;
 
+import com.allpatekplatform.escrow.application.commandservices.WalletCommandService;
+import com.allpatekplatform.escrow.domain.model.commands.CreateWalletByProfileIdCommand;
+import com.allpatekplatform.escrow.domain.model.commands.CreditWalletCommand;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 class ProfileWalletTest extends PlatformReviewTestSupport {
+
+    @Autowired WalletCommandService walletCommands;
 
     @Test
     void corporateProfileGetsItsOwnFundedDemoWallet() throws Exception {
@@ -25,5 +32,14 @@ class ProfileWalletTest extends PlatformReviewTestSupport {
                 .andExpect(status().isCreated());
         send(get(WALLETS), FARMER)
                 .andExpect(jsonPath("$.length()").value(0));
+    }
+
+    @Test
+    void repeatedProvisionKeepsTheExistingWallet() throws Exception {
+        var first = walletCommands.handle(new CreateWalletByProfileIdCommand(81L, "Demo")).toOptional().orElseThrow();
+        walletCommands.handle(new CreditWalletCommand(81L, 125)).toOptional().orElseThrow();
+        var retried = walletCommands.handle(new CreateWalletByProfileIdCommand(81L, "Demo")).toOptional().orElseThrow();
+        assertEquals(first.getId(), retried.getId());
+        assertEquals(50125, retried.getOpeningBalance().value());
     }
 }
