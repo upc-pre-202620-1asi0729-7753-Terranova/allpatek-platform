@@ -11,7 +11,9 @@ services:
     volumes:
       - db-data:/var/lib/mysql
     healthcheck:
-      test: ["CMD-SHELL", "MYSQL_PWD=\"$MYSQL_PASSWORD\" mysql --protocol=TCP -h 127.0.0.1 -u allpatek allpatek -e 'SELECT 1'"]
+      test:
+        - CMD-SHELL
+        - 'MYSQL_PWD="$$MYSQL_PASSWORD" mysql --protocol=TCP -h 127.0.0.1 -u allpatek allpatek -e "SELECT 1"'
       interval: 5s
       timeout: 5s
       retries: 30
